@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template
+from flask import Blueprint, flash, redirect, render_template, url_for
 from flask_login import login_required
 
 from app import db
@@ -17,3 +17,23 @@ def orders():
     orders = service.get_orders()
 
     return render_template("manager/orders.html", orders=orders)
+
+
+@bp.post("/orders/<int:order_id>/confirm")
+@login_required
+@group_required
+def confirm_order(order_id):
+    service = ManagerService(db.session)
+    try:
+        service.confirm_order(order_id)
+        db.session.commit()
+    except ValueError as error:
+        db.session.rollback()
+        flash(str(error), "error")
+    except Exception:
+        db.session.rollback()
+        raise
+    else:
+        flash("Заказ подтверждён.", "success")
+
+    return redirect(url_for("manager.orders"))

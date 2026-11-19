@@ -7,7 +7,7 @@
       href="{{ url_for('static', filename='css/orders.css') }}">
 
 {% set status_names = {
-    'pending': 'Корзина',
+    'placed': 'Оформлен',
     'confirmed': 'Подтверждён',
     'cancelled': 'Отменён'
 } %}
@@ -17,7 +17,7 @@
         <div>
             <h1>Заказы клиентов</h1>
             <p class="orders-muted">
-                Корзины, состав заказов и итоговые суммы
+                Состав заказов и итоговые суммы
             </p>
         </div>
 
@@ -68,6 +68,9 @@
                 </span>
             </div>
 
+            <p>Адрес доставки: {{ order.address or 'Не указан' }}</p>
+            <p>Телефон: {{ order.phone or 'Не указан' }}</p>
+
             {% for item in order.order_items %}
                 {% set amount.total =
                     amount.total + item.quantity * item.unit_price %}
@@ -112,7 +115,7 @@
                     </strong>
                 </div>
             {% else %}
-                <p class="orders-muted">В корзине пока нет блюд.</p>
+                <p class="orders-muted">В заказе нет блюд.</p>
             {% endfor %}
 
             <div class="order-grand-total">
@@ -122,6 +125,13 @@
                     {{ '%.2f'|format(amount.total / 100) }} ₽
                 </strong>
             </div>
+
+            {% if status == 'placed' and current_user.role.value == 'manager' %}
+                <form method="post" action="{{ url_for('manager.confirm_order', order_id=order.order_id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn--primary">Подтвердить</button>
+                </form>
+            {% endif %}
         </article>
     {% else %}
         <div class="orders-panel orders-empty">
@@ -129,7 +139,7 @@
             <h2>Заказов пока нет</h2>
 
             <p class="orders-muted">
-                Здесь появятся корзины и заказы клиентов.
+                Здесь появятся оформленные заказы клиентов.
             </p>
         </div>
     {% endfor %}

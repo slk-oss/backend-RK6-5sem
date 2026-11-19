@@ -53,6 +53,30 @@ def add_to_cart(product_id):
         flash(str(e), 'error')
     return redirect(url_for('order.cart'))
 
+
+@bp.post('/cart/checkout')
+@login_required
+@group_required
+def checkout():
+    service = OrderService(db.session)
+    address = request.form.get('address', '')
+    phone = request.form.get('phone', '')
+
+    try:
+        order = service.checkout(current_user.user_id, address, phone)
+        order_id = order.order_id
+        db.session.commit()
+    except ValueError as error:
+        db.session.rollback()
+        flash(str(error), 'error')
+        return redirect(url_for('order.cart'))
+    except Exception:
+        db.session.rollback()
+        raise
+
+    return redirect(url_for('order.order_detail', order_id=order_id))
+
+
 @bp.route('/', methods=['GET'])
 @login_required
 @group_required

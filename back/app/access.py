@@ -11,6 +11,7 @@ GROUP_ACCESS = {
         'products.detail',
         'order.cart',
         'order.add_to_cart',
+        'order.checkout',
         'order.order_detail',
         'order.list_orders',
     },
@@ -20,6 +21,7 @@ GROUP_ACCESS = {
         'products.list_products',
         'products.detail',
         'manager.orders',
+        'manager.confirm_order',
     },
 
     'admin': {

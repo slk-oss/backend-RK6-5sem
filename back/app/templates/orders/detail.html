@@ -9,6 +9,7 @@
 {% set status = order.status.value %}
 {% set status_names = {
     'pending': 'Корзина',
+    'placed': 'Оформлен',
     'confirmed': 'Подтверждён',
     'cancelled': 'Отменён'
 } %}
@@ -40,6 +41,11 @@
                 {{ status_names.get(status, status) }}
             </span>
         </div>
+
+        {% if status != 'pending' %}
+            <p>Адрес доставки: {{ order.address or 'Не указан' }}</p>
+            <p>Телефон: {{ order.phone or 'Не указан' }}</p>
+        {% endif %}
 
         {% set amount = namespace(total=0) %}
 

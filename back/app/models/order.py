@@ -1,4 +1,4 @@
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, func
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, func
 from sqlalchemy.orm import relationship
 import enum 
 from sqlalchemy.dialects.postgresql import ENUM as PgEnum
@@ -7,6 +7,7 @@ from app.database import Base
 
 class OrderStatus(str, enum.Enum):
     PENDING   = 'pending'
+    PLACED    = 'placed'
     CONFIRMED = 'confirmed'
     CANCELLED = 'cancelled'
 
@@ -23,6 +24,8 @@ class Order(Base):
         default=OrderStatus.PENDING,
         server_default='pending',
     )
+    address = Column(String(255), nullable=True)
+    phone = Column(String(32), nullable=True)
 
     user = relationship("User", back_populates="orders")
 
